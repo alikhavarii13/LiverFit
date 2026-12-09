@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173d35">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>LiverFit | همراه سلامت</title>
+<style>
+:root{--green:#173d35;--mint:#d9eee4;--bg:#f3f7f4;--ink:#1d2c27;--muted:#68776f;--white:#fff;--line:#e1e9e3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+header{background:var(--green);color:white;padding:24px 18px 30px;border-radius:0 0 26px 26px}
+header .sub{color:#cce1d7;font-size:13px}h1{margin:2px 0 4px;font-size:25px}.wrap{max-width:720px;margin:auto;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}.stat{background:#ffffff18;border:1px solid #ffffff20;border-radius:14px;padding:10px}.stat b{display:block;font-size:20px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 0}nav button,.btn{border:0;border-radius:12px;padding:10px 14px;background:var(--mint);color:var(--green);font-weight:bold;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--green);color:white}
+.card{background:white;border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0;box-shadow:0 3px 14px #193d3510}
+h2{font-size:18px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px}.meal{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0}.meal:last-child{border:0}.meal label{display:flex;gap:9px;align-items:center}
+input,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;background:white}input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{cursor:pointer;margin-top:8px}.notice{background:#fff7e5;border:1px solid #f1dfb5;padding:12px;border-radius:12px;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="sub">همراه روزانه تغذیه و عادت‌های سالم</div><h1>LiverFit 🌿</h1><div>قدم‌های کوچک، پیوسته و قابل انجام</div>
+<div class="stats"><div class="stat"><span class="sub">وزن فعلی</span><b id="weightTop">115 kg</b></div><div class="stat"><span class="sub">هدف اولیه</span><b>105 kg</b></div><div class="stat"><span class="sub">قد</span><b>180 cm</b></div></div></header>
+<main class="wrap">
+<nav><button class="active" data-tab="today">امروز</button><button data-tab="weight">وزن</button><button data-tab="habits">عادت‌ها</button><button data-tab="about">راهنما</button></nav>
+<section id="today">
+<div class="card"><h2>برنامه امروز</h2><p class="muted" id="dateLine"></p>
+<div class="meal"><label><input type="checkbox" data-task="breakfast"> صبحانه: تخم‌مرغ یا پنیر کم‌چرب، نان سبوس‌دار و سبزیجات</label><b>۸:۰۰*</b></div>
+<div class="meal"><label><input type="checkbox" data-task="lunch"> ناهار: مرغ/ماهی/حبوبات، سبزیجات و برنج کنترل‌شده</label><b>۱۳:۳۰*</b></div>
+<div class="meal"><label><input type="checkbox" data-task="snack"> میان‌وعده: میوه یا ماست ساده و چند مغز</label><b>۱۶:۳۰*</b></div>
+<div class="meal"><label><input type="checkbox" data-task="dinner"> شام: پروتئین کم‌چرب و سبزیجات</label><b>۲۰:۰۰*</b></div>
+<p class="muted">* ساعت‌های روزهای شنبه تا چهارشنبه؛ پنجشنبه و جمعه طبق زمان‌بندی شخصی تنظیم شوند.</p></div>
+<div class="card"><h2>ثبت وزن امروز</h2><div class="row"><input id="weightInput" type="number" step=".1" placeholder="وزن به کیلوگرم"><button class="btn primary" id="saveWeight">ذخیره وزن</button></div><p class="muted" id="weightMsg">وزن را ترجیحاً صبح و در شرایط مشابه ثبت کن.</p></div>
+<div class="card"><h2>یادآوری آب</h2><p>در طول روز مرتب آب بنوش؛ نیاز دقیق به آب به شرایط بدنی و توصیه پزشک بستگی دارد.</p><button class="btn" id="water">یک لیوان آب نوشیدم 💧</button><b id="waterCount">۰ لیوان ثبت‌شده</b></div>
+</section>
+<section id="weight" class="hidden"><div class="card"><h2>روند وزن</h2><div id="weightHistory" class="muted">هنوز وزنی ثبت نشده است.</div></div></section>
+<section id="habits" class="hidden"><div class="card"><h2>عادت‌های امروز</h2>
+<div class="meal"><label><input type="checkbox" data-task="walk"> پیاده‌روی سبک، در صورت تأیید پزشک</label></div>
+<div class="meal"><label><input type="checkbox" data-task="soda"> امروز نوشیدنی شیرین نخوردم</label></div>
+<div class="meal"><label><input type="checkbox" data-task="veg"> سبزیجات مصرف کردم</label></div>
+<div class="meal"><label><input type="checkbox" data-task="log"> وعده‌هایم را ثبت کردم</label></div></div></section>
+<section id="about" class="hidden"><div class="card"><h2>اطلاعات پایه</h2><p>سن: ۲۵ سال | قد: ۱۸۰ سانتی‌متر | وزن شروع: ۱۱۵ کیلوگرم | هدف اولیه: ۱۰۵ کیلوگرم</p><div class="notice"><b>یادآوری پزشکی مهم:</b> این اپ ابزار ثبت عادت‌هاست، نه وسیله تشخیص یا درمان. با ALT=225 و AST=84 و سابقه کبد چرب گرید ۳، پیگیری سریع متخصص کبد ضروری است. بدون تأیید پزشک رژیم محدودکننده یا اسپارتینا/تیرزپاتاید را شروع نکن. داروهای تجویزی را خودسرانه قطع نکن.</div><p class="muted">اطلاعات این نسخه روی همین دستگاه و در حافظه مرورگر ذخیره می‌شود. با پاک کردن داده‌های مرورگر ممکن است حذف شود.</p></div></section>
+<footer>LiverFit • نسخه اولیه قابل نصب وب</footer>
+</main>
+<script src="./app.js"></script>
+</body></html>
