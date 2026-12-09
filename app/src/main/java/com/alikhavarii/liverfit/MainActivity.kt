@@ -134,7 +134,7 @@ fun LiverFitApp() {
                     item(key = "header") { Header(goalWeightInput, heightInput, weights.firstOrNull()?.kilograms) }
                     when (tab) {
                         0 -> {
-                            item { QuickStats(weight, water) { saveDaily(newWater = water + 1) } }
+                            item { QuickStats(weights.firstOrNull()?.kilograms?.let { "%.1f".format(java.util.Locale.US, it) } ?: "—", water, checked.size) { saveDaily(newWater = water + 1) } }
                             item { SectionTitle("برنامه امروز", "چهارشنبه، ۱۸ آذر") }
                             item {
                                 CardBlock {
@@ -156,7 +156,7 @@ fun LiverFitApp() {
                         }
                         1 -> {
                             item { SectionTitle("برنامه تغذیه", "وعده‌ها را ثبت کن") }
-                            item { CardBlock { meals.forEachIndexed { i, m -> MealRow(m.first, m.second, m.third, i in checked) { checked = if (i in checked) checked - i else checked + i } } } }
+                            item { CardBlock { meals.forEachIndexed { i, m -> MealRow(m.first, m.second, m.third, i in checked) { saveDaily(newChecked = if (i in checked) checked - i else checked + i) } } } }
                             item { TipCard("اصل مهم تغذیه", "بشقاب را با سبزیجات پُر کن، پروتئین کم‌چرب انتخاب کن و سهم برنج یا نان را کنترل کن.") }
                         }
                         2 -> {
@@ -168,7 +168,7 @@ fun LiverFitApp() {
                             } }
                             item { WeightChart(weights) }
                         }
-                        3 -> { item { SectionTitle("گزارش پیشرفت", "نگاهی به روندت") }; item { WeightChart(weights) }; item { QuickStats(weight, water) { water = (water + 1).coerceAtMost(12) } } }
+                        3 -> { item { SectionTitle("گزارش پیشرفت", "نگاهی به روندت") }; item { WeightChart(weights) }; item { QuickStats(weights.firstOrNull()?.kilograms?.let { "%.1f".format(java.util.Locale.US, it) } ?: "—", water, checked.size) { saveDaily(newWater = water + 1) } } }
                         else -> {
                             item { SectionTitle("پروفایل من", "اطلاعات پایه و هدف‌ها") }
                             item { CardBlock {
