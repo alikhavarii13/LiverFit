@@ -70,9 +70,25 @@ fun LiverFitApp() {
     var water by remember { mutableIntStateOf(4) }
     var weight by remember { mutableStateOf("115.0") }
     var checked by remember { mutableStateOf(setOf<Int>()) }
+    var dailyLoaded by remember { mutableStateOf(false) }
+    val dayKey = remember { java.time.LocalDate.now().toString() }
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     val dao = remember(context) { LiverFitDatabase.get(context).dao() }
+    val weights by dao.observeWeights().collectAsState(initial = emptyList())
+    LaunchedEffect(dayKey) {
+        val saved = dao.getDay(dayKey)
+        water = saved?.waterGlasses ?: 0
+        checked = saved?.completedMeals?.split(",")?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet()
+        dailyLoaded = true
+    }
+    fun saveDaily(newWater: Int = water, newChecked: Set<Int> = checked) {
+        water = newWater.coerceIn(0, 20)
+        checked = newChecked
+        if (dailyLoaded) scope.launch {
+            dao.saveDay(com.alikhavarii.liverfit.data.DailyState(dayKey, water, checked.sorted().joinToString(",")))
+        }
+    }
     val meals = listOf(
         Triple("صبحانه", "تخم‌مرغ یا پنیر کم‌چرب، نان سبوس‌دار و سبزیجات", "۰۸:۰۰"),
         Triple("ناهار", "مرغ، ماهی یا حبوبات با سبزیجات و برنج کنترل‌شده", "۱۳:۳۰"),
@@ -106,13 +122,13 @@ fun LiverFitApp() {
                     item { Header() }
                     when (tab) {
                         0 -> {
-                            item { QuickStats(weight, water) { water = (water + 1).coerceAtMost(12) } }
+                            item { QuickStats(weight, water) { saveDaily(newWater = water + 1) } }
                             item { SectionTitle("برنامه امروز", "چهارشنبه، ۱۸ آذر") }
                             item {
                                 CardBlock {
                                     meals.forEachIndexed { i, meal ->
                                         MealRow(meal.first, meal.second, meal.third, i in checked) {
-                                            checked = if (i in checked) checked - i else checked + i
+                                            saveDaily(newChecked = if (i in checked) checked - i else checked + i)
                                         }
                                         if (i != meals.lastIndex) HorizontalDivider(color = Page)
                                     }
@@ -122,7 +138,7 @@ fun LiverFitApp() {
                                 }
                             }
                             item { SectionTitle("روند وزن", "هدف اولیه: ۱۰۵ کیلوگرم") }
-                            item { WeightChart() }
+                            item { WeightChart(weights) }
                             item { SectionTitle("عادت‌های امروز", "قدم‌های کوچک، نتیجه ماندگار") }
                             item { HabitCards(water) { water = (water + 1).coerceAtMost(12) } }
                         }
@@ -136,7 +152,7 @@ fun LiverFitApp() {
                             item { CardBlock {
                                 Text("وزن امروز (کیلوگرم)", color = Muted)
                                 OutlinedTextField(value = weight, onValueChange = { weight = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.MonitorWeight, null) })
-                                Button(onClick = { weight.toDoubleOrNull()?.let { value -> scope.launch { dao.insertWeight(WeightEntry(kilograms = value)) } } }, modifier = Modifier.fillMaxWidth()) { Text("ثبت وزن") }
+                                Button(onClick = { weight.replace(',', '.').toDoubleOrNull()?.takeIf { it in 30.0..300.0 }?.let { value -> scope.launch { dao.insertWeight(WeightEntry(kilograms = value)) } } }, modifier = Modifier.fillMaxWidth()) { Text("ثبت وزن") }
                             } }
                             item { WeightChart() }
                         }
@@ -239,22 +255,30 @@ private fun MealRow(title: String, description: String, time: String, done: Bool
 }
 
 @Composable
-private fun WeightChart() {
+private fun WeightChart(weights: List<WeightEntry>) {
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF14211D))) {
         Column(Modifier.padding(18.dp)) {
             Text("روند کاهش وزن", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Text("نمونه نمایشی؛ با ثبت وزن‌ها تکمیل می‌شود", color = Muted, fontSize = 10.sp)
+            Text(if (weights.isEmpty()) "با ثبت حداقل دو وزن، روند واقعی نمایش داده می‌شود" else "${weights.size} ثبت وزن", color = Muted, fontSize = 10.sp)
             Spacer(Modifier.height(18.dp))
-            Canvas(Modifier.fillMaxWidth().height(130.dp)) {
-                val pts = listOf(.12f, .24f, .20f, .42f, .48f, .62f, .78f)
-                val path = Path()
-                pts.forEachIndexed { i, y ->
-                    val x = size.width * i / (pts.size - 1)
-                    val py = size.height * (1f - y)
-                    if (i == 0) path.moveTo(x, py) else path.lineTo(x, py)
-                    drawCircle(Forest, 5.dp.toPx(), Offset(x, py))
+            if (weights.size >= 2) {
+                Canvas(Modifier.fillMaxWidth().height(130.dp)) {
+                    val points = weights.take(8).reversed().map { it.kilograms }
+                    val low = (points.minOrNull() ?: 0.0) - 1.0
+                    val range = ((points.maxOrNull() ?: 1.0) - low + 1.0).coerceAtLeast(1.0)
+                    val path = Path()
+                    points.forEachIndexed { i, value ->
+                        val x = size.width * i / (points.size - 1)
+                        val y = size.height * (1f - ((value - low) / range).toFloat())
+                        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                        drawCircle(Forest, 5.dp.toPx(), Offset(x, y))
+                    }
+                    drawPath(path, Forest, style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round))
                 }
-                drawPath(path, Forest, style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round))
+            } else {
+                Box(Modifier.fillMaxWidth().height(100.dp), contentAlignment = Alignment.Center) {
+                    Text(if (weights.isEmpty()) "هنوز وزنی ثبت نشده" else "برای نمودار حداقل دو ثبت لازم است", color = Muted)
+                }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 listOf("شروع", "هفته ۲", "هفته ۴", "امروز").forEach { Text(it, color = Muted, fontSize = 10.sp) }
