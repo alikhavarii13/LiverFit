@@ -69,7 +69,10 @@ fun LiverFitApp() {
     var tab by remember { mutableStateOf(0) }
     var water by remember { mutableIntStateOf(4) }
     var weight by remember { mutableStateOf("115.0") }
-    var checked by remember { mutableStateOf(setOf<Int>()) }\n    val scope = rememberCoroutineScope()\n    val context = androidx.compose.ui.platform.LocalContext.current\n    val dao = remember(context) { LiverFitDatabase.get(context).dao() }
+    var checked by remember { mutableStateOf(setOf<Int>()) }
+    val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val dao = remember(context) { LiverFitDatabase.get(context).dao() }
     val meals = listOf(
         Triple("صبحانه", "تخم‌مرغ یا پنیر کم‌چرب، نان سبوس‌دار و سبزیجات", "۰۸:۰۰"),
         Triple("ناهار", "مرغ، ماهی یا حبوبات با سبزیجات و برنج کنترل‌شده", "۱۳:۳۰"),
