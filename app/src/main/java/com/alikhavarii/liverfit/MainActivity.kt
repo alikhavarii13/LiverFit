@@ -11,6 +11,8 @@ import com.alikhavarii.liverfit.data.LiverFitDatabase
 import com.alikhavarii.liverfit.data.WeightEntry
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
@@ -68,13 +70,23 @@ class MainActivity : ComponentActivity() {
 fun LiverFitApp() {
     var tab by remember { mutableStateOf(0) }
     var water by remember { mutableIntStateOf(4) }
-    var weight by remember { mutableStateOf("115.0") }
+    var weight by remember { mutableStateOf("") }
+    var heightInput by remember { mutableStateOf("180") }
+    var startWeightInput by remember { mutableStateOf("115") }
+    var goalWeightInput by remember { mutableStateOf("105") }
+    var profileMessage by remember { mutableStateOf<String?>(null) }
     var checked by remember { mutableStateOf(setOf<Int>()) }
     var dailyLoaded by remember { mutableStateOf(false) }
     val dayKey = remember { java.time.LocalDate.now().toString() }
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     val dao = remember(context) { LiverFitDatabase.get(context).dao() }
+    val preferences = remember(context) { context.getSharedPreferences("liverfit_profile", android.content.Context.MODE_PRIVATE) }
+    LaunchedEffect(preferences) {
+        heightInput = preferences.getString("height", "180") ?: "180"
+        startWeightInput = preferences.getString("start_weight", "115") ?: "115"
+        goalWeightInput = preferences.getString("goal_weight", "105") ?: "105"
+    }
     val weights by dao.observeWeights().collectAsState(initial = emptyList())
     LaunchedEffect(dayKey) {
         val saved = dao.getDay(dayKey)
@@ -89,12 +101,12 @@ fun LiverFitApp() {
             dao.saveDay(com.alikhavarii.liverfit.data.DailyState(dayKey, water, checked.sorted().joinToString(",")))
         }
     }
-    val meals = listOf(
+    val meals = remember { listOf(
         Triple("صبحانه", "تخم‌مرغ یا پنیر کم‌چرب، نان سبوس‌دار و سبزیجات", "۰۸:۰۰"),
         Triple("ناهار", "مرغ، ماهی یا حبوبات با سبزیجات و برنج کنترل‌شده", "۱۳:۳۰"),
         Triple("میان‌وعده", "یک میوه و چند عدد مغز بدون نمک", "۱۶:۳۰"),
         Triple("شام", "پروتئین کم‌چرب و سبزیجات", "۲۰:۰۰")
-    )
+    ) }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(
             colorScheme = darkColorScheme(primary = Forest, secondary = Color(0xFFFFB86B), background = Page, surface = Color(0xFF14211D), onSurface = Ink, onBackground = Ink, surfaceVariant = Color(0xFF1B2B25), onSurfaceVariant = Muted, outline = Color(0xFF385247))
@@ -119,7 +131,7 @@ fun LiverFitApp() {
                     contentPadding = PaddingValues(bottom = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    item { Header() }
+                    item(key = "header") { Header(goalWeightInput, heightInput, weights.firstOrNull()?.kilograms) }
                     when (tab) {
                         0 -> {
                             item { QuickStats(weight, water) { saveDaily(newWater = water + 1) } }
@@ -140,7 +152,7 @@ fun LiverFitApp() {
                             item { SectionTitle("روند وزن", "هدف اولیه: ۱۰۵ کیلوگرم") }
                             item { WeightChart(weights) }
                             item { SectionTitle("عادت‌های امروز", "قدم‌های کوچک، نتیجه ماندگار") }
-                            item { HabitCards(water) { water = (water + 1).coerceAtMost(12) } }
+                            item(key = "habits") { HabitCards(water) { saveDaily(newWater = water + 1) } }
                         }
                         1 -> {
                             item { SectionTitle("برنامه تغذیه", "وعده‌ها را ثبت کن") }
@@ -159,7 +171,21 @@ fun LiverFitApp() {
                         3 -> { item { SectionTitle("گزارش پیشرفت", "نگاهی به روندت") }; item { WeightChart(weights) }; item { QuickStats(weight, water) { water = (water + 1).coerceAtMost(12) } } }
                         else -> {
                             item { SectionTitle("پروفایل من", "اطلاعات پایه و هدف‌ها") }
-                            item { CardBlock { ProfileLine("قد", "۱۸۰ سانتی‌متر"); ProfileLine("وزن شروع", "۱۱۵ کیلوگرم"); ProfileLine("هدف اولیه", "۱۰۵ کیلوگرم"); ProfileLine("تمرکز", "تغذیه متعادل و سلامت کبد") } }
+                            item { CardBlock {
+ Text("اطلاعات پایه", color = Ink, fontWeight = FontWeight.Bold)
+ OutlinedTextField(value = heightInput, onValueChange = { heightInput = it }, label = { Text("قد (سانتی‌متر)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.fillMaxWidth())
+ OutlinedTextField(value = startWeightInput, onValueChange = { startWeightInput = it }, label = { Text("وزن شروع (کیلوگرم)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.fillMaxWidth())
+ OutlinedTextField(value = goalWeightInput, onValueChange = { goalWeightInput = it }, label = { Text("وزن هدف (کیلوگرم)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.fillMaxWidth())
+ Button(onClick = {
+  val h = heightInput.replace(',', '.').toDoubleOrNull()
+  val start = startWeightInput.replace(',', '.').toDoubleOrNull()
+  val goal = goalWeightInput.replace(',', '.').toDoubleOrNull()
+  if (h == null || h !in 100.0..230.0 || start == null || start !in 30.0..300.0 || goal == null || goal !in 30.0..300.0) profileMessage = "اطلاعات واردشده معتبر نیست."
+  else { preferences.edit().putString("height", heightInput).putString("start_weight", startWeightInput).putString("goal_weight", goalWeightInput).apply(); profileMessage = "پروفایل ذخیره شد." }
+ }, modifier = Modifier.fillMaxWidth()) { Text("ذخیره پروفایل") }
+ profileMessage?.let { Text(it, color = Forest, fontSize = 12.sp) }
+ ProfileLine("تمرکز", "تغذیه متعادل و پیگیری سلامت")
+} }
                             item { TipCard("یادآوری پزشکی", "این برنامه جایگزین پزشک نیست. با توجه به آنزیم‌های کبدی بالا، پیگیری متخصص کبد ضروری است.") }
                         }
                     }
@@ -170,7 +196,7 @@ fun LiverFitApp() {
 }
 
 @Composable
-private fun Header() {
+private fun Header(goal: String, height: String, currentWeight: Double?) {
     Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF0D4036), Forest)), RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp)).padding(horizontal = 22.dp, vertical = 26.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -183,9 +209,9 @@ private fun Header() {
             Text("سلام، امروز برای سلامتی‌ات چه قدمی برمی‌داری؟", color = Color(0xFFD8EEE5), fontSize = 14.sp)
             Text("پیوسته، نه بی‌نقص.", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HeaderMetric("وزن فعلی", "۱۱۵", "kg", Modifier.weight(1f))
-                HeaderMetric("هدف اولیه", "۱۰۵", "kg", Modifier.weight(1f))
-                HeaderMetric("قد", "۱۸۰", "cm", Modifier.weight(1f))
+                HeaderMetric("وزن فعلی", currentWeight?.let { "%.1f".format(java.util.Locale.US, it) } ?: "—", "kg", Modifier.weight(1f))
+                HeaderMetric("هدف", goal, "kg", Modifier.weight(1f))
+                HeaderMetric("قد", height, "cm", Modifier.weight(1f))
             }
         }
     }
@@ -204,11 +230,11 @@ private fun HeaderMetric(label: String, value: String, unit: String, modifier: M
 }
 
 @Composable
-private fun QuickStats(weight: String, water: Int, onWater: () -> Unit) {
+private fun QuickStats(weight: String, water: Int, mealCount: Int, onWater: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         StatCard("آب امروز", "$water / ۸", "لیوان", Icons.Default.WaterDrop, Modifier.weight(1f), onWater)
         StatCard("وزن فعلی", weight, "کیلوگرم", Icons.Default.MonitorWeight, Modifier.weight(1f)) {}
-        StatCard("وعده‌ها", "۲ / ۴", "ثبت‌شده", Icons.Default.Restaurant, Modifier.weight(1f)) {}
+        StatCard("وعده‌ها", "$mealCount / ۴", "ثبت‌شده", Icons.Default.Restaurant, Modifier.weight(1f)) {}
     }
 }
 
