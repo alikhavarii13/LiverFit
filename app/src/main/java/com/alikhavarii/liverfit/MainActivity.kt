@@ -167,17 +167,17 @@ private fun Header() {
             Text("سلام، امروز برای سلامتی‌ات چه قدمی برمی‌داری؟", color = Color(0xFFD8EEE5), fontSize = 14.sp)
             Text("پیوسته، نه بی‌نقص.", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HeaderMetric("وزن فعلی", "۱۱۵", "kg")
-                HeaderMetric("هدف اولیه", "۱۰۵", "kg")
-                HeaderMetric("قد", "۱۸۰", "cm")
+                HeaderMetric("وزن فعلی", "۱۱۵", "kg", Modifier.weight(1f))
+                HeaderMetric("هدف اولیه", "۱۰۵", "kg", Modifier.weight(1f))
+                HeaderMetric("قد", "۱۸۰", "cm", Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun HeaderMetric(label: String, value: String, unit: String) {
-    Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = .12f)).padding(12.dp)) {
+private fun HeaderMetric(label: String, value: String, unit: String, modifier: Modifier) {
+    Column(modifier.clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = .12f)).padding(12.dp)) {
         Text(label, color = Color(0xFFC5DDD4), fontSize = 11.sp)
         Row(verticalAlignment = Alignment.Bottom) {
             Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
