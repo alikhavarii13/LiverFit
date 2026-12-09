@@ -154,9 +154,9 @@ fun LiverFitApp() {
                                 OutlinedTextField(value = weight, onValueChange = { weight = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.MonitorWeight, null) })
                                 Button(onClick = { weight.replace(',', '.').toDoubleOrNull()?.takeIf { it in 30.0..300.0 }?.let { value -> scope.launch { dao.insertWeight(WeightEntry(kilograms = value)) } } }, modifier = Modifier.fillMaxWidth()) { Text("ثبت وزن") }
                             } }
-                            item { WeightChart() }
+                            item { WeightChart(weights) }
                         }
-                        3 -> { item { SectionTitle("گزارش پیشرفت", "نگاهی به روندت") }; item { WeightChart() }; item { QuickStats(weight, water) { water = (water + 1).coerceAtMost(12) } } }
+                        3 -> { item { SectionTitle("گزارش پیشرفت", "نگاهی به روندت") }; item { WeightChart(weights) }; item { QuickStats(weight, water) { water = (water + 1).coerceAtMost(12) } } }
                         else -> {
                             item { SectionTitle("پروفایل من", "اطلاعات پایه و هدف‌ها") }
                             item { CardBlock { ProfileLine("قد", "۱۸۰ سانتی‌متر"); ProfileLine("وزن شروع", "۱۱۵ کیلوگرم"); ProfileLine("هدف اولیه", "۱۰۵ کیلوگرم"); ProfileLine("تمرکز", "تغذیه متعادل و سلامت کبد") } }
