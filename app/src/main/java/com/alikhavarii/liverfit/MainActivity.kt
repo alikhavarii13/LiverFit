@@ -42,11 +42,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.TextUnit
 
-private val Forest = Color(0xFF124D40)
-private val Mint = Color(0xFFE5F3ED)
-private val Page = Color(0xFFF5F8F5)
-private val Ink = Color(0xFF18352E)
-private val Muted = Color(0xFF789087)
+private val Forest = Color(0xFF66D6B2)
+private val Mint = Color(0xFF1D3A30)
+private val Page = Color(0xFF0B1210)
+private val Ink = Color(0xFFE7F2ED)
+private val Muted = Color(0xFF9AAFA5)
 private val Orange = Color(0xFFE9A45B)
 
 class MainActivity : ComponentActivity() {
@@ -81,12 +81,12 @@ fun LiverFitApp() {
     )
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(
-            colorScheme = lightColorScheme(primary = Forest, secondary = Color(0xFF4E9B82), background = Page, surface = Color.White, onSurface = Ink)
+            colorScheme = darkColorScheme(primary = Forest, secondary = Color(0xFFFFB86B), background = Page, surface = Color(0xFF14211D), onSurface = Ink, onBackground = Ink, surfaceVariant = Color(0xFF1B2B25), onSurfaceVariant = Muted, outline = Color(0xFF385247))
         ) {
             Scaffold(
                 containerColor = Page,
                 bottomBar = {
-                    NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
+                    NavigationBar(containerColor = Color(0xFF14211D), tonalElevation = 8.dp) {
                         listOf(Icons.Default.Home, Icons.Default.Restaurant, Icons.Default.MonitorWeight, Icons.Default.Insights, Icons.Default.Person).forEachIndexed { i, icon ->
                             NavigationBarItem(
                                 selected = tab == i,
@@ -198,7 +198,7 @@ private fun QuickStats(weight: String, water: Int, onWater: () -> Unit) {
 
 @Composable
 private fun StatCard(title: String, value: String, unit: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, action: () -> Unit) {
-    Card(modifier.clickable { action() }, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
+    Card(modifier.clickable { action() }, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF14211D)), elevation = CardDefaults.cardElevation(2.dp)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Icon(icon, null, tint = Color(0xFF4E9B82), modifier = Modifier.size(20.dp))
             Text(title, color = Muted, fontSize = 10.sp)
@@ -221,7 +221,7 @@ private fun SectionTitle(title: String, subtitle: String) {
 
 @Composable
 private fun CardBlock(content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF14211D)), elevation = CardDefaults.cardElevation(2.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
 }
@@ -240,7 +240,7 @@ private fun MealRow(title: String, description: String, time: String, done: Bool
 
 @Composable
 private fun WeightChart() {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF14211D))) {
         Column(Modifier.padding(18.dp)) {
             Text("روند کاهش وزن", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Text("نمونه نمایشی؛ با ثبت وزن‌ها تکمیل می‌شود", color = Muted, fontSize = 10.sp)
@@ -285,13 +285,13 @@ private fun Habit(title: String, desc: String, icon: androidx.compose.ui.graphic
 
 @Composable
 private fun TipCard(title: String, body: String) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E5))) {
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF33291F))) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
             Icon(Icons.Default.Lightbulb, null, tint = Orange)
             Spacer(Modifier.width(10.dp))
             Column {
-                Text(title, color = Ink, fontWeight = FontWeight.Bold)
-                Text(body, color = Color(0xFF6F6254), fontSize = 12.sp, lineHeight = 19.sp)
+                Text(title, color = Color(0xFFFFD6A8), fontWeight = FontWeight.Bold)
+                Text(body, color = Color(0xFFE4CDB5), fontSize = 12.sp, lineHeight = 19.sp)
             }
         }
     }
