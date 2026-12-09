@@ -1,6 +1,16 @@
 package com.alikhavarii.liverfit
 
 import android.os.Bundle
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.alikhavarii.liverfit.reminders.MealReminderScheduler
+import com.alikhavarii.liverfit.data.LiverFitDatabase
+import com.alikhavarii.liverfit.data.WeightEntry
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
@@ -51,7 +61,7 @@ fun LiverFitApp() {
     var tab by remember { mutableStateOf(0) }
     var water by remember { mutableIntStateOf(4) }
     var weight by remember { mutableStateOf("115.0") }
-    var checked by remember { mutableStateOf(setOf<Int>()) }
+    var checked by remember { mutableStateOf(setOf<Int>()) }\n    val scope = rememberCoroutineScope()\n    val dao = remember { LiverFitDatabase.get(androidx.compose.ui.platform.LocalContext.current).dao() }
     val meals = listOf(
         Triple("صبحانه", "تخم‌مرغ یا پنیر کم‌چرب، نان سبوس‌دار و سبزیجات", "۰۸:۰۰"),
         Triple("ناهار", "مرغ، ماهی یا حبوبات با سبزیجات و برنج کنترل‌شده", "۱۳:۳۰"),
@@ -115,7 +125,7 @@ fun LiverFitApp() {
                             item { CardBlock {
                                 Text("وزن امروز (کیلوگرم)", color = Muted)
                                 OutlinedTextField(value = weight, onValueChange = { weight = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.MonitorWeight, null) })
-                                Button(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("ثبت وزن") }
+                                Button(onClick = { weight.toDoubleOrNull()?.let { value -> scope.launch { dao.insertWeight(WeightEntry(kilograms = value)) } } }, modifier = Modifier.fillMaxWidth()) { Text("ثبت وزن") }
                             } }
                             item { WeightChart() }
                         }
