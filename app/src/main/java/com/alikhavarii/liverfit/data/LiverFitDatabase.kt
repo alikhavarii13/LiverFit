@@ -8,7 +8,7 @@ data class WeightEntry(@PrimaryKey(autoGenerate = true) val id: Long = 0, val ki
 data class DailyState(@PrimaryKey val dayKey: String, val waterGlasses: Int = 0, val completedMeals: String = "")
 @Dao
 interface LiverFitDao {
- @Query("SELECT * FROM weight_entries ORDER BY recordedAt DESC") fun observeWeights(): Flow<List<WeightEntry>>
+ @Query("SELECT * FROM weight_entries ORDER BY recordedAt DESC LIMIT 30") fun observeWeights(): Flow<List<WeightEntry>>
  @Insert suspend fun insertWeight(entry: WeightEntry)
  @Query("SELECT * FROM daily_state WHERE dayKey = :day LIMIT 1") suspend fun getDay(day: String): DailyState?
  @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveDay(state: DailyState)
