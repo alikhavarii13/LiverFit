@@ -50,8 +50,16 @@ private val Muted = Color(0xFF789087)
 private val Orange = Color(0xFFE9A45B)
 
 class MainActivity : ComponentActivity() {
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) MealReminderScheduler.schedule(this)
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            MealReminderScheduler.schedule(this)
+        }
         setContent { LiverFitApp() }
     }
 }
@@ -61,7 +69,7 @@ fun LiverFitApp() {
     var tab by remember { mutableStateOf(0) }
     var water by remember { mutableIntStateOf(4) }
     var weight by remember { mutableStateOf("115.0") }
-    var checked by remember { mutableStateOf(setOf<Int>()) }\n    val scope = rememberCoroutineScope()\n    val dao = remember { LiverFitDatabase.get(androidx.compose.ui.platform.LocalContext.current).dao() }
+    var checked by remember { mutableStateOf(setOf<Int>()) }\n    val scope = rememberCoroutineScope()\n    val context = androidx.compose.ui.platform.LocalContext.current\n    val dao = remember(context) { LiverFitDatabase.get(context).dao() }
     val meals = listOf(
         Triple("صبحانه", "تخم‌مرغ یا پنیر کم‌چرب، نان سبوس‌دار و سبزیجات", "۰۸:۰۰"),
         Triple("ناهار", "مرغ، ماهی یا حبوبات با سبزیجات و برنج کنترل‌شده", "۱۳:۳۰"),
